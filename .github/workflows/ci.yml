@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  secret-scan:
+    name: Secret scan (gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install gitleaks v8.30.1 (SHA256 verified)
+        run: |
+          set -euo pipefail
+          ARCHIVE="gitleaks_8.30.1_linux_x64.tar.gz"
+          URL="https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/${ARCHIVE}"
+          curl -fsSL -o "${ARCHIVE}" "${URL}"
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  ${ARCHIVE}" | sha256sum -c -
+          tar -xzf "${ARCHIVE}" gitleaks
+          sudo install -m 0755 gitleaks /usr/local/bin/gitleaks
+          rm -f "${ARCHIVE}" gitleaks
+      - name: Scan repository history
+        run: gitleaks git --config .gitleaks.toml --redact --verbose
+
+  test-and-lint:
+    name: Offline unit tests, YAML & ruff
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Compile check
+        run: python3 -m py_compile main.py bot/*.py tests/*.py
+      - name: Run offline unit tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Validate YAML files
+        run: |
+          ruby -ryaml -e '(["docker-compose.yml"] + Dir[".github/**/*.yml"]).each { |f| YAML.load_file(f); puts "OK: #{f}" }'
+      - name: Install ruff & check lint
+        run: |
+          python3 -m pip install --disable-pip-version-check ruff
+          ruff check main.py bot tests
+
+  docker-build:
+    name: Docker image build check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build Docker image (no API calls)
+        run: docker build --pull -t iranrouter-telegram-bot:ci .

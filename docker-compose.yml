@@ -1,0 +1,19 @@
+services:
+  bot:
+    build: .
+    env_file:
+      - .env
+    volumes:
+      - bot_data:/data
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp
+    mem_limit: 256m
+
+volumes:
+  bot_data:

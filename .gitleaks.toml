@@ -1,0 +1,31 @@
+title = "IranRouter Telegram AI Bot Template Gitleaks Config"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "iranrouter-api-key"
+description = "Detected a potential IranRouter API key"
+regex = '''\bir-[A-Za-z0-9_-]{20,}\b'''
+keywords = ["ir-"]
+
+[[rules]]
+id = "telegram-bot-token"
+description = "Detected a potential Telegram Bot API token"
+regex = '''\b[0-9]{8,11}:[A-Za-z0-9_-]{35}\b'''
+keywords = [":"]
+
+[allowlist]
+description = "Allow placeholder and synthetic test tokens"
+regexes = [
+  '''ir-\.\.\.''',
+  '''ir-unit-key''',
+  '''ir-unit-test-key''',
+  '''ir-fake-key''',
+  '''ir-super-secret-value-999''',
+  '''123456789:your-telegram-bot-token-here''',
+  '''123456789:test-token-placeholder-value''',
+  '''123456789:super-secret-bot-token''',
+  '''123456789:fake-token''',
+  '''123456789:secret-token-value''',
+]
