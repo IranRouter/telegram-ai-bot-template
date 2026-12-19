@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import sqlite3
 import sys
 import tempfile
 import threading
@@ -182,7 +183,7 @@ class StoreTests(unittest.TestCase):
                 for i in range(10):
                     self.store.append_message(worker_id, "user", f"m-{i}")
                     self.store.record_usage(worker_id, 2, 3, day="2026-12-19")
-            except Exception as exc:  # pragma: no cover
+            except sqlite3.Error as exc:  # pragma: no cover
                 errors.append(exc)
 
         threads = [threading.Thread(target=worker, args=(idx,)) for idx in range(5)]

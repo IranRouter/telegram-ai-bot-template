@@ -16,7 +16,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from bot.assistant import AssistantService, PERSONAS
+from bot.assistant import PERSONAS, AssistantService
 from bot.config import load_config
 from bot.llm import IranRouterClient, LLMError, Usage
 from bot.store import ConversationStore
