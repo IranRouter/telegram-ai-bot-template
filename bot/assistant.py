@@ -93,9 +93,11 @@ class AssistantService:
     def _handle_callback(self, callback: dict[str, Any]) -> None:
         callback_id = str(callback.get("id") or "")
         user = callback.get("from") or {}
-        user_id = int(user.get("id") or 0)
+        raw_uid = user.get("id")
+        user_id = raw_uid if isinstance(raw_uid, int) and not isinstance(raw_uid, bool) else 0
         message = callback.get("message") or {}
-        chat_id = int((message.get("chat") or {}).get("id") or 0)
+        raw_cid = (message.get("chat") or {}).get("id")
+        chat_id = raw_cid if isinstance(raw_cid, int) and not isinstance(raw_cid, bool) else 0
         data = str(callback.get("data") or "")
 
         if not self._guard.is_allowed(user_id):
@@ -121,8 +123,10 @@ class AssistantService:
 
     def _handle_message(self, message: dict[str, Any]) -> None:
         user = message.get("from") or {}
-        user_id = int(user.get("id") or 0)
-        chat_id = int((message.get("chat") or {}).get("id") or 0)
+        raw_uid = user.get("id")
+        user_id = raw_uid if isinstance(raw_uid, int) and not isinstance(raw_uid, bool) else 0
+        raw_cid = (message.get("chat") or {}).get("id")
+        chat_id = raw_cid if isinstance(raw_cid, int) and not isinstance(raw_cid, bool) else 0
         raw_text = message.get("text")
 
         if not chat_id or not user_id or not isinstance(raw_text, str):

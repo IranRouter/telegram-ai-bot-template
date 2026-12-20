@@ -284,6 +284,20 @@ class AssistantFlowTests(unittest.TestCase):
         self.assertEqual(self.llm.calls, [])
         self.assertIn("طولانی", self.tg.sent[-1][1])
 
+    def test_ignores_malformed_non_int_ids(self):
+        self.service.handle_update({"message": {"chat": {"id": True}, "from": {"id": "not-int"}, "text": "hi"}})
+        self.service.handle_update(
+            {
+                "callback_query": {
+                    "id": "cb-bad",
+                    "from": {"id": True},
+                    "message": {"chat": {"id": "bad"}},
+                    "data": "model:x",
+                }
+            }
+        )
+        self.assertEqual(self.llm.calls, [])
+
 
 class RepoIntegrityTests(unittest.TestCase):
     def test_no_real_secrets_and_official_brand_spelling(self):
