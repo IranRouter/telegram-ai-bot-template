@@ -1,3 +1,7 @@
+<p align="center">
+  <a href="https://iranrouter.github.io/"><img src="./assets/icon.svg" alt="IranRouter Telegram AI Bot" width="64" height="64"></a>
+</p>
+
 # IranRouter Telegram AI Bot Template
 
 A secure, production-ready, **zero-dependency** Telegram AI assistant template powered by [IranRouter](https://iranrouter.com/en?utm_source=github&utm_medium=referral&utm_campaign=evergreen-telegram-bot-template&utm_content=readme-intro-en) — the official Iranian AI API gateway (`iranrouter.com`). One `ir-` key, 570+ models (GPT, Claude, Gemini, DeepSeek, and more), and Rial billing with no foreign card required.
